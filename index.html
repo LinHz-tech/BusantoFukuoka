@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>釜山之旅 2025</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* 簡單的淡入動畫 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden-tab {
+            display: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-slate-50 font-sans text-slate-800 pb-20">
+
+    <nav class="bg-blue-600 text-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i data-lucide="ship" class="w-6 h-6"></i>
+                <h1 class="text-xl font-bold tracking-wider">釜山之旅 2025</h1>
+            </div>
+            
+            <div class="hidden md:flex gap-6">
+                <button onclick="switchTab('itinerary')" id="btn-itinerary" class="nav-btn flex items-center gap-2 px-3 py-1 rounded-full transition-colors bg-white text-blue-600 font-bold">
+                    <i data-lucide="calendar" class="w-4 h-4"></i> 行程表
+                </button>
+                <button onclick="switchTab('accounting')" id="btn-accounting" class="nav-btn flex items-center gap-2 px-3 py-1 rounded-full transition-colors hover:bg-blue-500">
+                    <i data-lucide="calculator" class="w-4 h-4"></i> 分帳助手
+                </button>
+                <button onclick="switchTab('tools')" id="btn-tools" class="nav-btn flex items-center gap-2 px-3 py-1 rounded-full transition-colors hover:bg-blue-500">
+                    <i data-lucide="briefcase" class="w-4 h-4"></i> 實用工具
+                </button>
+            </div>
+
+            <button class="md:hidden" onclick="toggleMobileMenu()">
+                <i data-lucide="menu" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="hidden md:hidden bg-blue-700 px-4 py-3 space-y-2">
+            <button onclick="switchTab('itinerary')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-blue-800">行程表</button>
+            <button onclick="switchTab('accounting')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-blue-800">分帳助手</button>
+            <button onclick="switchTab('tools')" class="block w-full text-left px-3 py-2 rounded text-white hover:bg-blue-800">實用工具</button>
+        </div>
+    </nav>
+
+    <main class="max-w-3xl mx-auto px-4 py-6">
+        
+        <div id="tab-itinerary" class="tab-content fade-in space-y-8">
+            </div>
+
+        <div id="tab-accounting" class="tab-content hidden-tab fade-in space-y-6">
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="flex items-center gap-2 text-lg font-bold text-slate-700 mb-4">
+                    <i data-lucide="users" class="w-5 h-5 text-blue-500"></i> 旅伴設定
+                </h3>
+                <div id="member-list" class="flex flex-wrap gap-2 mb-4">
+                    </div>
+                <div class="flex gap-2">
+                    <input type="text" id="new-member-name" placeholder="輸入名字" class="flex-1 border border-slate-200 rounded px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+                    <button onclick="addMember()" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm font-medium">加入</button>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="flex items-center gap-2 text-lg font-bold text-slate-700 mb-4">
+                    <i data-lucide="plus" class="w-5 h-5 text-green-500"></i> 新增支出
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">日期</label>
+                        <select id="expense-date" class="w-full border border-slate-200 rounded px-3 py-2 text-sm">
+                            <option value="12/27">12/27 (六)</option>
+                            <option value="12/28">12/28 (日)</option>
+                            <option value="12/29">12/29 (一)</option>
+                            <option value="12/30">12/30 (二)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">付款人</label>
+                        <select id="expense-payer" class="w-full border border-slate-200 rounded px-3 py-2 text-sm">
+                            </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 mb-1">項目名稱</label>
+                        <input type="text" id="expense-item" placeholder="例如：午餐豬肉湯飯" class="w-full border border-slate-200 rounded px-3 py-2 text-sm">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 mb-1">金額 (韓幣)</label>
+                        <div class="relative">
+                            <span class="absolute left-3 top-2 text-slate-400">₩</span>
+                            <input type="number" id="expense-amount" placeholder="0" class="w-full border border-slate-200 rounded pl-8 pr-3 py-2 text-sm font-mono">
+                        </div>
+                    </div>
+                </div>
+                <button onclick="addExpense()" class="w-full mt-4 bg-green-600 text-white py-3 rounded hover:bg-green-700 font-bold flex justify-center items-center gap-2">
+                    <i data-lucide="plus" class="w-4 h-4"></i> 記一筆
+                </button>
+            </div>
+
+            <div id="expense-list-container" class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden hidden">
+                <div class="bg-slate-50 px-6 py-3 border-b border-slate-100 flex justify-between items-center">
+                    <h3 class="font-bold text-slate-700">支出明細</h3>
+                    <span id="total-expense-display" class="text-sm text-slate-500"></span>
+                </div>
+                <div id="expense-list" class="divide-y divide-slate-100">
+                    </div>
+            </div>
+
+            <div id="settlement-container" class="bg-gradient-to-br from-indigo-600 to-purple-700 rounded-xl shadow-lg text-white p-6 hidden">
+                <h3 class="text-xl font-bold flex items-center gap-2 mb-4">
+                    <i data-lucide="dollar-sign" class="w-6 h-6"></i> 結算建議
+                </h3>
+                <div class="grid grid-cols-2 gap-4 mb-6 text-center">
+                    <div class="bg-white/10 rounded-lg p-3">
+                        <div class="text-xs opacity-70 mb-1">總支出</div>
+                        <div id="settlement-total" class="text-xl font-bold font-mono"></div>
+                    </div>
+                    <div class="bg-white/10 rounded-lg p-3">
+                        <div class="text-xs opacity-70 mb-1">每人應付</div>
+                        <div id="settlement-per-person" class="text-xl font-bold font-mono"></div>
+                    </div>
+                </div>
+                <div class="space-y-3">
+                    <p class="text-sm font-bold opacity-80 border-b border-white/20 pb-2 mb-2">轉帳指引</p>
+                    <div id="transaction-list"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div id="tab-tools" class="tab-content hidden-tab fade-in space-y-6">
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="flex items-center gap-2 text-lg font-bold text-slate-700 mb-4">
+                    <i data-lucide="refresh-cw" class="w-5 h-5 text-green-500"></i> 匯率換算
+                </h3>
+                <div class="bg-green-50 p-4 rounded-lg">
+                    <div class="flex items-center gap-4 mb-2">
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-green-700 mb-1">韓元 (KRW)</label>
+                            <input type="number" id="krw-input" oninput="calculateExchange()" class="w-full border border-green-200 rounded px-3 py-2 text-lg font-mono focus:outline-none focus:border-green-500" placeholder="1000">
+                        </div>
+                        <i data-lucide="arrow-right" class="w-5 h-5 text-green-400 mt-4"></i>
+                        <div class="flex-1">
+                            <label class="block text-xs font-bold text-green-700 mb-1">台幣 (TWD)</label>
+                            <div id="twd-output" class="w-full bg-white border border-green-200 rounded px-3 py-2 text-lg font-mono text-slate-700">0</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-green-600 text-center">
+                        * 預設匯率 1 KRW = 0.023 TWD
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="flex items-center gap-2 text-lg font-bold text-slate-700 mb-4">
+                    <i data-lucide="check-square" class="w-5 h-5 text-blue-500"></i> 行李檢查表
+                </h3>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="new-packing-item" placeholder="新增物品..." class="flex-1 border border-slate-200 rounded px-3 py-2 text-sm">
+                    <button onclick="addPackingItem()" class="bg-blue-600 text-white px-3 py-2 rounded text-sm font-bold">+</button>
+                </div>
+                <div id="packing-list" class="space-y-2">
+                    </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                <h3 class="flex items-center gap-2 text-lg font-bold text-slate-700 mb-4">
+                    <i data-lucide="languages" class="w-5 h-5 text-indigo-500"></i> 旅遊韓語小卡
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div class="text-lg font-bold text-indigo-900 mb-1">안녕하세요</div>
+                        <div class="text-xs text-indigo-400 mb-1">An-nyeong-ha-se-yo</div>
+                        <div class="text-sm text-slate-600">你好</div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div class="text-lg font-bold text-indigo-900 mb-1">감사합니다</div>
+                        <div class="text-xs text-indigo-400 mb-1">Gam-sa-ham-ni-da</div>
+                        <div class="text-sm text-slate-600">謝謝</div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div class="text-lg font-bold text-indigo-900 mb-1">얼마예요?</div>
+                        <div class="text-xs text-indigo-400 mb-1">Ol-ma-ye-yo?</div>
+                        <div class="text-sm text-slate-600">多少錢？</div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div class="text-lg font-bold text-indigo-900 mb-1">화장실 어디예요?</div>
+                        <div class="text-xs text-indigo-400 mb-1">Hwa-jang-sil o-di-ye-yo?</div>
+                        <div class="text-sm text-slate-600">洗手間在哪？</div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div class="text-lg font-bold text-indigo-900 mb-1">이거 주세요</div>
+                        <div class="text-xs text-indigo-400 mb-1">I-go ju-se-yo</div>
+                        <div class="text-sm text-slate-600">請給我這個</div>
+                    </div>
+                    <div class="bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                        <div class="text-lg font-bold text-indigo-900 mb-1">깎아주세요</div>
+                        <div class="text-xs text-indigo-400 mb-1">Kka-kka-ju-se-yo</div>
+                        <div class="text-sm text-slate-600">請算便宜一點</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // --- 1. 初始化資料 ---
+        const itineraryData = [
+            {
+                date: '12/27', day: '週六', title: '抵達釜山與文化探索',
+                weather: { temp: '3°C - 9°C', condition: '晴時多雲', icon: 'sun' },
+                tips: ['甘川洞文化村皆為坡道與階梯，建議穿著好走的鞋子。', '從土城站 6 號出口轉搭 1-1、2 或 2-2 號公車可直達文化村入口。', '松島纜車若遇強風可能會停駛，出發前建議確認官網公告。'],
+                events: [
+                    { time: '09:00', icon: 'map-pin', title: '抵達釜山站', desc: '入住 ASTI 飯店', type: 'stay' },
+                    { time: '11:30', icon: 'utensils', title: '午餐：豬肉湯飯', desc: '釜山站附近', type: 'food' },
+                    { time: '13:00', icon: 'camera', title: '甘川洞文化村', desc: '地鐵至土城站＋計程車', type: 'sight' },
+                    { time: '15:30', icon: 'camera', title: '松島海上纜車', desc: '欣賞海景', type: 'sight' },
+                    { time: '18:00', icon: 'utensils', title: '晚餐：南浦洞/札嘎其市場', desc: '海鮮與街頭美食', type: 'food' },
+                    { time: '20:00', icon: 'map-pin', title: '回飯店休息', desc: 'ASTI 飯店', type: 'stay' },
+                ]
+            },
+            {
+                date: '12/28', day: '週日', title: '古都慶州一日遊',
+                weather: { temp: '0°C - 8°C', condition: '晴朗乾燥', icon: 'sun' },
+                tips: ['KTX 釜山往返慶州建議提前預訂車票，避免假日客滿。', '佛國寺位於山區，氣溫會比市區更低，請務必加強保暖。', '東宮與月池的夜景約在日落後（17:30後）最美，人潮較多請注意安全。'],
+                events: [
+                    { time: '08:00', icon: 'train', title: '搭 KTX 前往慶州', desc: '釜山站出發', type: 'transport' },
+                    { time: '09:30', icon: 'camera', title: '世界遺產巡禮', desc: '佛國寺、石窟庵', type: 'sight' },
+                    { time: '12:30', icon: 'utensils', title: '午餐：慶州拌飯', desc: '體驗傳統美味', type: 'food' },
+                    { time: '14:00', icon: 'camera', title: '慶州歷史遺跡區', desc: '大陵苑、瞻星台、月城、東宮與月池', type: 'sight' },
+                    { time: '17:30', icon: 'train', title: '搭 KTX 返回釜山站', desc: '', type: 'transport' },
+                    { time: '19:00', icon: 'utensils', title: '晚餐：釜山站或西面', desc: '熱鬧市區晚餐', type: 'food' },
+                    { time: '20:30', icon: 'map-pin', title: '回飯店休息', desc: '', type: 'stay' }
+                ]
+            },
+            {
+                date: '12/29', day: '週一', title: '海雲台海濱放鬆',
+                weather: { temp: '4°C - 10°C', condition: '海風強勁', icon: 'wind' },
+                tips: ['海雲台海邊風大，建議戴帽子或圍巾防風。', '藍線公園天空膠囊列車非常熱門，若未預約建議一早就去現場排候補。', 'SPA LAND 汗蒸幕入場有時間限制（通常 4 小時），超時需補費。'],
+                events: [
+                    { time: '09:00', icon: 'train', title: '前往海雲台', desc: '搭乘地鐵', type: 'transport' },
+                    { time: '10:30', icon: 'camera', title: '迎月路 / 藍線公園', desc: '搭乘海岸小火車', type: 'sight' },
+                    { time: '12:30', icon: 'utensils', title: '午餐：海雲台海鮮', desc: '當地海鮮料理', type: 'food' },
+                    { time: '14:00', icon: 'coffee', title: 'SPA LAND 汗蒸幕', desc: '新世界百貨內放鬆', type: 'relax' },
+                    { time: '17:30', icon: 'camera', title: 'The Bay 101 夜景', desc: '欣賞摩天樓倒影', type: 'sight' },
+                    { time: '19:00', icon: 'utensils', title: '晚餐：港邊餐廳', desc: 'The Bay 101', type: 'food' },
+                    { time: '20:30', icon: 'map-pin', title: '回飯店休息', desc: '', type: 'stay' }
+                ]
+            },
+            {
+                date: '12/30', day: '週二', title: '最後購物與返程',
+                weather: { temp: '5°C - 11°C', condition: '多雲', icon: 'cloud' },
+                tips: ['荒嶺山觀景台附近較難招計程車，建議請上山司機稍等，或利用 Kakao T 叫車。', '釜山港國際客運站建議開船前 1.5 - 2 小時抵達辦理手續。', '最後採買請注意行李重量限制。'],
+                events: [
+                    { time: '09:30', icon: 'shopping-bag', title: '購物行程', desc: '南浦洞光復路 / 西面地下街', type: 'shop' },
+                    { time: '12:30', icon: 'coffee', title: '午餐：咖啡廳或簡餐', desc: '悠閒享用', type: 'food' },
+                    { time: '14:00', icon: 'camera', title: '荒嶺山觀景台', desc: '計程車前往，俯瞰釜山', type: 'sight' },
+                    { time: '15:30', icon: 'map-pin', title: '返回飯店取行李', desc: '前往釜山港國際客運站', type: 'transport' },
+                    { time: '17:00', icon: 'ship', title: '搭乘遊輪', desc: '平安賦歸', type: 'transport' }
+                ]
+            }
+        ];
+
+        let members = ['張麒威', '許為傑'];
+        let expenses = [];
+        let packingList = [
+            { id: 1, text: '護照', checked: false },
+            { id: 2, text: '網卡/eSIM', checked: false },
+            { id: 3, text: '轉接頭 (韓國圓孔)', checked: false },
+            { id: 4, text: '行動電源', checked: false },
+            { id: 5, text: '牙刷牙膏 (韓國旅館多不提供)', checked: false },
+            { id: 6, text: '保暖衣物/圍巾', checked: false },
+        ];
+
+        // --- 2. 頁面渲染邏輯 ---
+        
+        function renderItinerary() {
+            const container = document.getElementById('tab-itinerary');
+            container.innerHTML = itineraryData.map((day, idx) => `
+                <div class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-blue-50 px-6 py-4 border-b border-blue-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-blue-800">${day.date}</h2>
+                            <p class="text-blue-600 font-medium">${day.day}・${day.title}</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-2 bg-white/60 px-3 py-1.5 rounded-lg border border-blue-100">
+                                <i data-lucide="${day.weather.icon}" class="w-5 h-5 text-orange-400"></i>
+                                <div class="text-sm">
+                                    <div class="font-bold text-slate-700">${day.weather.temp}</div>
+                                    <div class="text-xs text-slate-500">${day.weather.condition}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 md:p-6">
+                        <div class="mb-6 bg-yellow-50 border border-yellow-100 rounded-lg p-4">
+                            <h4 class="flex items-center gap-2 text-sm font-bold text-yellow-700 mb-2">
+                                <i data-lucide="info" class="w-4 h-4"></i> 交通與旅遊小撇步
+                            </h4>
+                            <ul class="space-y-1">
+                                ${day.tips.map(tip => `<li class="text-sm text-slate-700 flex items-start gap-2"><span class="text-yellow-400 mt-1">•</span>${tip}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="relative border-l-2 border-slate-200 ml-3 space-y-8 py-2">
+                            ${day.events.map(event => {
+                                let bgClass = 'bg-blue-500';
+                                if(event.type === 'food') bgClass = 'bg-orange-400';
+                                if(event.type === 'transport') bgClass = 'bg-slate-500';
+                                if(event.type === 'stay') bgClass = 'bg-indigo-500';
+                                if(event.type === 'shop') bgClass = 'bg-pink-500';
+                                if(event.type === 'relax') bgClass = 'bg-teal-400';
+                                
+                                return `
+                                <div class="relative pl-8">
+                                    <div class="absolute -left-[9px] top-1 w-5 h-5 rounded-full border-2 border-white flex items-center justify-center ${bgClass}">
+                                        <i data-lucide="${event.icon}" class="text-white w-3 h-3"></i>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between">
+                                        <div class="flex-1">
+                                            <span class="inline-block px-2 py-0.5 rounded text-xs font-bold bg-slate-100 text-slate-600 mb-1">${event.time}</span>
+                                            <h3 class="text-lg font-bold text-slate-800">${event.title}</h3>
+                                            ${event.desc ? `<p class="text-slate-500 text-sm mt-1">${event.desc}</p>` : ''}
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        // --- 3. 功能邏輯 (分帳/工具) ---
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden-tab'));
+            document.getElementById('tab-' + tabId).classList.remove('hidden-tab');
+            
+            // Update buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = 'nav-btn flex items-center gap-2 px-3 py-1 rounded-full transition-colors hover:bg-blue-500';
+            });
+            document.getElementById('btn-' + tabId).className = 'nav-btn flex items-center gap-2 px-3 py-1 rounded-full transition-colors bg-white text-blue-600 font-bold';
+            
+            // Close mobile menu
+            document.getElementById('mobile-menu').classList.add('hidden');
+        }
+
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // 成員管理
+        function renderMembers() {
+            const list = document.getElementById('member-list');
+            const select = document.getElementById('expense-payer');
+            
+            // List
+            list.innerHTML = members.map(m => `
+                <div class="flex items-center bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-100">
+                    <span>${m}</span>
+                    ${members.length > 1 ? `<button onclick="removeMember('${m}')" class="ml-2 text-blue-400 hover:text-red-500"><i data-lucide="x" class="w-3 h-3"></i></button>` : ''}
+                </div>
+            `).join('');
+            
+            // Select
+            select.innerHTML = members.map(m => `<option value="${m}">${m}</option>`).join('');
+            lucide.createIcons();
+        }
+
+        function addMember() {
+            const input = document.getElementById('new-member-name');
+            const name = input.value.trim();
+            if (name && !members.includes(name)) {
+                members.push(name);
+                input.value = '';
+                renderMembers();
+                calculateSettlement();
+            }
+        }
+
+        function removeMember(name) {
+            members = members.filter(m => m !== name);
+            renderMembers();
+            calculateSettlement();
+        }
+
+        // 支出管理
+        function addExpense() {
+            const date = document.getElementById('expense-date').value;
+            const payer = document.getElementById('expense-payer').value;
+            const item = document.getElementById('expense-item').value;
+            const amount = parseFloat(document.getElementById('expense-amount').value);
+
+            if (item && amount) {
+                expenses.push({ id: Date.now(), date, payer, item, amount });
+                document.getElementById('expense-item').value = '';
+                document.getElementById('expense-amount').value = '';
+                renderExpenses();
+                calculateSettlement();
+            }
+        }
+
+        function deleteExpense(id) {
+            expenses = expenses.filter(e => e.id !== id);
+            renderExpenses();
+            calculateSettlement();
+        }
+
+        function renderExpenses() {
+            const listContainer = document.getElementById('expense-list-container');
+            const list = document.getElementById('expense-list');
+            const totalDisplay = document.getElementById('total-expense-display');
+            
+            if (expenses.length === 0) {
+                listContainer.classList.add('hidden');
+                return;
+            }
+            
+            listContainer.classList.remove('hidden');
+            const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+            totalDisplay.innerText = `總計: ₩${total.toLocaleString()}`;
+
+            list.innerHTML = expenses.map(e => `
+                <div class="p-4 flex justify-between items-center hover:bg-slate-50 transition-colors">
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">${e.date}</span>
+                            <span class="font-bold text-slate-700">${e.item}</span>
+                        </div>
+                        <div class="text-sm text-slate-500 mt-0.5"><span class="text-blue-600">${e.payer}</span> 先付</div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <span class="font-mono font-bold text-slate-700">₩${e.amount.toLocaleString()}</span>
+                        <button onclick="deleteExpense(${e.id})" class="text-slate-300 hover:text-red-400"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function calculateSettlement() {
+            const container = document.getElementById('settlement-container');
+            if (expenses.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+            container.classList.remove('hidden');
+
+            const total = expenses.reduce((sum, e) => sum + e.amount, 0);
+            const perPerson = total / members.length;
+            
+            document.getElementById('settlement-total').innerText = `₩${total.toLocaleString()}`;
+            document.getElementById('settlement-per-person').innerText = `₩${Math.round(perPerson).toLocaleString()}`;
+
+            // Calculate debt
+            const paidByMember = {};
+            members.forEach(m => paidByMember[m] = 0);
+            expenses.forEach(e => {
+                if (paidByMember[e.payer] !== undefined) paidByMember[e.payer] += e.amount;
+            });
+
+            const balances = members.map(m => ({
+                name: m,
+                balance: paidByMember[m] - perPerson
+            }));
+
+            const debtors = balances.filter(b => b.balance < -0.01).sort((a, b) => a.balance - b.balance);
+            const creditors = balances.filter(b => b.balance > 0.01).sort((a, b) => b.balance - a.balance);
+
+            const transactions = [];
+            let i = 0, j = 0;
+            while (i < debtors.length && j < creditors.length) {
+                const debtor = debtors[i];
+                const creditor = creditors[j];
+                const amount = Math.min(Math.abs(debtor.balance), creditor.balance);
+                
+                transactions.push({ from: debtor.name, to: creditor.name, amount: amount.toFixed(0) });
+                
+                debtor.balance += amount;
+                creditor.balance -= amount;
+                if (Math.abs(debtor.balance) < 0.01) i++;
+                if (creditor.balance < 0.01) j++;
+            }
+
+            const transList = document.getElementById('transaction-list');
+            if (transactions.length === 0) {
+                transList.innerHTML = '<div class="text-center py-4 opacity-70">目前收支平衡 🎉</div>';
+            } else {
+                transList.innerHTML = transactions.map(t => `
+                    <div class="flex items-center justify-between bg-white/10 p-3 rounded-lg">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold">${t.from}</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4 opacity-50"></i>
+                            <span class="font-bold">${t.to}</span>
+                        </div>
+                        <div class="font-mono font-bold text-yellow-300">₩${parseInt(t.amount).toLocaleString()}</div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            }
+        }
+
+        // 匯率
+        function calculateExchange() {
+            const krw = document.getElementById('krw-input').value;
+            const rate = 0.023;
+            document.getElementById('twd-output').innerText = krw ? Math.round(krw * rate) : 0;
+        }
+
+        // 行李清單
+        function renderPackingList() {
+            const list = document.getElementById('packing-list');
+            list.innerHTML = packingList.map(item => `
+                <div class="flex items-center justify-between group">
+                    <label class="flex items-center gap-3 cursor-pointer flex-1">
+                        <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="togglePackingItem(${item.id})" class="w-5 h-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                        <span class="${item.checked ? 'line-through text-slate-400' : 'text-slate-700'} transition-all">${item.text}</span>
+                    </label>
+                    <button onclick="deletePackingItem(${item.id})" class="text-slate-300 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function togglePackingItem(id) {
+            packingList = packingList.map(item => item.id === id ? { ...item, checked: !item.checked } : item);
+            renderPackingList();
+        }
+
+        function addPackingItem() {
+            const input = document.getElementById('new-packing-item');
+            const text = input.value.trim();
+            if (text) {
+                packingList.push({ id: Date.now(), text, checked: false });
+                input.value = '';
+                renderPackingList();
+            }
+        }
+
+        function deletePackingItem(id) {
+            packingList = packingList.filter(item => item.id !== id);
+            renderPackingList();
+        }
+
+        // 初始化
+        window.onload = function() {
+            renderItinerary();
+            renderMembers();
+            renderPackingList();
+            lucide.createIcons();
+        };
+
+    </script>
+</body>
+</html>
